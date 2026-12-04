@@ -24,7 +24,7 @@
 
 ## B. MCP Capability Mapping
 
-**Tools (@tools)**
+**Tools (@tool)**
 | Tool | Input | Returns | Calls |
 |------|-------|---------|-------|
 | get_cat_facts | amount: int (1-20) | Text, one line per fact | GET /api/data |
@@ -32,13 +32,13 @@
 | update_rating | fact_id: str, rating: int (1-5) | Text confirmation | PUT /api/ratings/{fact_id} |
 | delete_rating | fact_id: str | Text confirmation | DELETE /api/ratings/{fact_id} |
 
-**Resources (@resources)**
+**Resources (@resource)**
 | URL | Maps to |
 |-----|---------|
 | catfacts://facts/random/{amount} | GET /api/data?amount={amount} |
 | catfacts://ratings/{fact_id} | GET /api/ratings/{fact_id} | 
 
-**Prompts (@prompts)**
+**Prompts (@prompt)**
 | Prompt | Argument | What it does |
 |--------|----------|--------------|
 | rate-cat-fact | fact_id | Tells the model to ask the user for a rating from 1 to 5 before calling submit_rating or update_rating |
@@ -85,7 +85,10 @@ def submit_rating(fact_id: str, rating: int) -> str:
 if __name__ == "__main__":
     mcp.run(transport="streamable-http")
 ```
-**Dynamic Context & Error Handling**
+The tool's description is the docstring, and the parameter schema comes from the type hints. The function body makes the HTTP call to Flask with requests and returns a string. update_rating (PUT) and delete_rating (DELETE) follow the same pattern.
+<br>
+<br>
+**Dynamic Context & Error Handling** <br>
 The Flask JSON list is looped over and turned into one text line per fact, which the model reads as the MCP text response. Each tool catches requests errors (raise_for_status turns a 4xx or 5xx into an exception), so the model gets a short readable string instead of a crash:
 
 | Problem | What model gets |
