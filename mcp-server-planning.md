@@ -113,6 +113,23 @@ If the model sends bad data, the tool doesn't make the request. It returns a fri
 **Resource Safety** <br>
 The @prompt definitions only ask for information. They're text templates with no HTTP calls, so they can't change anything. The @tool definitions do the work: get_cat_facts only reads (GET), and submit_rating (POST), update_rating (PUT), and delete_rating (DELETE) are the only places data can change. So the model can't change data just by reading a prompt. A change only happens when it deliberately calls a tool, and the prompt tells it to confirm the rating with the user first.
 
+## E. Technology Stack ##
+- Python in a virtual environment (venv), with uv to install packages
+- MCP Python SDK (mcp[cli] and fastmcp) using FastMCP, running over the streamable-http transport
+- Flask for the REST API
+- requests in the MCP server to call Flask, and in Flask to call Cat Facts
+- Testing: the MCP Inspector as the MCP test client, and curl for the Flask endpoints
+- GitHub for the code and this plan
+
+## F. Implementation Steps ##
+1. Set up the project. Create the folder and venv, install fastmcp, mcp[cli], flask, and requests, and make sure app.py and main.py run.
+2. Extend the REST API. Add the ratings GET, PUT, and DELETE endpoints to Flask and test them with curl.
+3. Build the tools. Start with get_cat_facts, then submit_rating, update_rating, and delete_rating, each with a docstring, type hints, validation, and error handling.
+4. Define the resources. Add the two catfacts:// resources, each mapped to a GET.
+5. Create the prompts. Write rate-cat-fact and cat-fact-checkin.
+6. Integration test with an MCP test client. Start the server, connect the MCP Inspector, check the Tools, Resources, and Prompts tabs, then call each tool with good and bad input (rating 7, amount 0, empty fact_id).
+7. Review and document.
+
 
 
 
