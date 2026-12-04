@@ -95,8 +95,23 @@ The Flask JSON list is looped over and turned into one text line per fact, which
 | 400 | Error saving rating: 400 Client Error... |
 | Network failure | Error getting cat facts: Connection refused... |
 
+## D. Prompt Context & Parameter Extraction
+
+| Parameter | Prompt equivalent |
+|-----------|-------------------|
+| amount (number 1-20) | cat-fact-checkin asks the user how many facts they want and states the 1-20 limit |
+| fact_id (hidden, required) | rate-cat-fact takes it as an argument, so the model already has it from the facts it fetched |
+| rating (radio 1-5, required) | rate-cat-fact tells the model to ask the user for one whole number 1-5 and not to guess |
 
 
+**Validation in the tools** <br>
+If the model sends bad data, the tool doesn't make the request. It returns a friendly message explaining the problem so the model can fix it and retry:
+- rating=7: "Error: rating must be a whole number from 1 to 5. Please ask the user for a valid rating and try again."
+- amount=0: "Error: amount must be a whole number from 1 to 20. Please try again."
+- Empty fact_id: "Error: fact_id is required. Use an ID from get_cat_facts."
+
+**Resource Safety** <br>
+The @prompt definitions only ask for information. They're text templates with no HTTP calls, so they can't change anything. The @tool definitions do the work: get_cat_facts only reads (GET), and submit_rating (POST), update_rating (PUT), and delete_rating (DELETE) are the only places data can change. So the model can't change data just by reading a prompt. A change only happens when it deliberately calls a tool, and the prompt tells it to confirm the rating with the user first.
 
 
 
